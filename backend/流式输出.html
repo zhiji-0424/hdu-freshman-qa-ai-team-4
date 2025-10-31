@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepSeek Chat</title>
+</head>
+<body>
+    <div>
+        <input type="text" id="messageInput" placeholder="输入消息...">
+        <button onclick="sendMessageFetch()">发送</button>
+    </div>
+    <div id="response" style="margin-top: 20px; border: 1px solid #ccc; padding: 10px; min-height: 100px;"></div>
+
+    <script>
+        // 或者使用fetch API
+        async function sendMessageFetch() {
+            const message = document.getElementById('messageInput').value;
+            const responseDiv = document.getElementById('response');
+            
+            responseDiv.innerHTML = 'AI正在思考...';
+            
+            try {
+                const response = await fetch('/ai_streamed', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value);
+                    // const data = JSON.parse(chunk);
+                    
+                    // if (data.content) {
+                    //     fullResponse += data.content;
+                    //     responseDiv.innerHTML = fullResponse;
+                    // }
+                    if (chunk) {
+                        fullResponse += chunk;
+                        responseDiv.innerHTML = fullResponse;
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                responseDiv.innerHTML = '发生错误: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

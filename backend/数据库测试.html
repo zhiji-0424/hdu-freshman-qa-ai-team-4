@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据存储测试</title>
+</head>
+<body>
+    <h1>数据存储与读取测试</h1>
+    
+    <div>
+        <h2>保存数据</h2>
+        <form id="saveForm">
+            <label for="saveKey">键:</label>
+            <input type="text" id="saveKey" name="key" required>
+            <br><br>
+            <label for="saveValue">值:</label>
+            <input type="text" id="saveValue" name="value" required>
+            <br><br>
+            <button type="submit">保存数据</button>
+        </form>
+        <div id="saveResult"></div>
+    </div>
+    
+    <hr>
+    
+    <div>
+        <h2>读取数据</h2>
+        <form id="readForm">
+            <label for="readKey">键:</label>
+            <input type="text" id="readKey" name="key" required>
+            <br><br>
+            <button type="submit">读取数据</button>
+        </form>
+        <div id="readResult"></div>
+    </div>
+    
+    <script>
+        // 保存数据表单处理
+        document.getElementById('saveForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const key = document.getElementById('saveKey').value;
+            const value = document.getElementById('saveValue').value;
+            
+            try {
+                const response = await fetch('/save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ key, value })
+                });
+                
+                const result = await response.text();
+                document.getElementById('saveResult').innerHTML = 
+                    result === "error" ? "保存失败" : "保存成功";
+            } catch (error) {
+                document.getElementById('saveResult').innerHTML = "请求失败: " + error;
+            }
+        });
+        
+        // 读取数据表单处理
+        document.getElementById('readForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const key = document.getElementById('readKey').value;
+            
+            try {
+                const response = await fetch('/read', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ key })
+                });
+                
+                const result = await response.text();
+                document.getElementById('readResult').innerHTML = 
+                    result === "error" ? "读取失败" : "键 '" + key + "' 的值为: " + result;
+            } catch (error) {
+                document.getElementById('readResult').innerHTML = "请求失败: " + error;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+from flask import Flask, request, Response
+from flask_cors import CORS
+import os
+
+from ai_apis import get_response, get_response_streamed
+import database
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route('/', methods=['GET'])
+def handle_get():
+    return """
+    <a href=\"/pages/main\">主页</a><br/>
+    <a href=\"/test_ai\">简单ai回复</a><br/>
+    <a href=\"/test_ai_streamed\">流式ai回复</a><br/>
+    <a href=\"/database\">数据库测试</a><br/>
+    """
+
+
+web_prefix = "frontend/"
+
+@app.route('/pages/main', methods=['GET'])
+def index_html():
+    with open(web_prefix+"/index.html", "r", encoding="utf-8") as f:
+        content = f.read()
+        return content
+
+@app.route('/pages/<path:filename>', methods=['GET'])
+def request_web(filename):
+    if not os.path.exists(web_prefix+filename):
+        return f"{web_prefix+filename}不存在。", 404
+    with open(web_prefix+f"/{filename}", "r", encoding="utf-8") as f:
+        content = f.read()
+        return content
+
+@app.route('/test_ai', methods=['GET'])
+def test_ai():
+    with open("backend/get-the-result.html", "r", encoding="utf-8") as f:
+        content = f.read()
+        return content
+
+@app.route('/test_ai_streamed', methods=['GET'])
+def test_ai_streamed():
+    with open("backend/流式输出.html", "r", encoding="utf-8") as f:
+        content = f.read()
+        return content
+
+@app.route('/database', methods=['GET'])
+def test_database():
+    with open("backend/数据库测试.html", "r", encoding="utf-8") as f:
+        content = f.read()
+        return content
+
+
+@app.route('/ai', methods=['POST'])
+def request_ai():
+    msg = request.json.get("message")
+    if msg:
+        return get_response(message=msg)
+    return "error"
+
+@app.route('/ai_streamed', methods=['POST'])
+def request_ai_streamed():
+    msg = request.json.get("message")
+    if msg:
+        return Response(get_response_streamed(message=msg))
+    return "error"
+
+@app.route('/save', methods=['POST'])
+def save_data():
+    key = request.json.get("key")
+    value = request.json.get("value")
+    if key and value:
+        # return database.save(key, value)
+        database.save(key, value)
+        return "ok"
+    else:
+        return "error"
+
+@app.route('/read', methods=['POST'])
+def read_data():
+    key = request.json.get("key")
+    if key:
+        value = database.read(key)
+        return value if value is not None else ""
+    return "error"
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=10000, debug=False)

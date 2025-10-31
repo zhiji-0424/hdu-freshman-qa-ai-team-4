@@ -1,0 +1,66 @@
+# Please install OpenAI SDK first: `pip3 install openai`
+
+from openai import OpenAI
+
+# base_url = "https://api.deepseek.com"
+# api_key = "sk-c60408d989f34dd9848a56c6331831b9"
+# model = deepseek-chat
+base_url = "https://maas-api.cn-huabei-1.xf-yun.com/v1"
+api_key = "sk-bbHeWydRKOKHvHMfDeB10341049b47E4A1E17e339dB38aA5"
+model = "xop3qwen1b7"
+
+def get_test_response():
+    """直接返回ai的结果"""
+    client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
+
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=[
+            {"role": "system", "content": "你是一只小猫。"},
+            {"role": "user", "content": "你好？"},
+        ],
+        max_tokens=1000,
+        temperature=1.5,
+        stream=False
+    )
+    return response.choices[0].message.content
+
+if __name__ == "__main__":
+    print(get_test_response())
+
+
+# todo：基于流式传输得到结果，再发送，确保api行为统一
+def get_response(message="你好", api_key=api_key, max_tokens=1000, system_message=""):
+    """
+    发送提示词，返回ai的回复。都是简单字符串。
+    非流式输出，需要等待回答全部生成完。
+    默认使用deepseek v3 非思考型，有默认 api key。
+    """
+    r = ""
+    for i in get_response_streamed(message, api_key, max_tokens, system_message):
+        r += i
+    return r
+
+
+def get_response_streamed(message="你好", api_key=api_key, max_tokens=1000, system_message=""):
+    """
+    发送提示词，返回ai的回复(流式输出）。都是简单字符串。
+    默认使用deepseek v3 非思考型，有默认 api key。
+    """
+    client = OpenAI(api_key=api_key, base_url=base_url)
+
+    m = [{"role": "system", "content": "你是一个严谨的科研助手。" if not system_message else system_message},
+         {"role": "user", "content": str(message)}]
+
+    response = client.chat.completions.create(
+        model=model,
+        messages=m,
+        max_tokens=max_tokens,
+        temperature=0.7,
+        stream=True
+    )
+    # return response.choices[0].message.content
+    for chunk in response:
+        if chunk.choices[0].delta.content is not None:
+            content = chunk.choices[0].delta.content
+            yield content
