@@ -49,7 +49,7 @@ def get_response_streamed(message="你好", api_key=api_key, max_tokens=1000, sy
     """
     client = OpenAI(api_key=api_key, base_url=base_url)
 
-    m = [{"role": "system", "content": "你是一个严谨的科研助手。" if not system_message else system_message},
+    m = [{"role": "system", "content": "你是大学学长，回答学生的问题。" if not system_message else system_message},
          {"role": "user", "content": str(message)}]
 
     response = client.chat.completions.create(

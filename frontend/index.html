@@ -159,6 +159,7 @@
         /* 聊天区域 */
         .chat-area {
             width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
         }
@@ -366,13 +367,7 @@
         messagesContainer.appendChild(newMessage);
         textarea.value = '';
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
-
-        // newMessage1 = document.createElement('div');
-        // newMessage1.className = 'message received';
-        // newMessage1.innerHTML = `<div class="avatar">A</div><div class="message-bubble">${message}</div>`;
-        // messagesContainer.appendChild(newMessage1);
-        // textarea.value = '';
-        // messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        add_response(message);
       }
     });
     // 回车发送消息
@@ -382,5 +377,66 @@
         document.querySelector('.send-btn').click();
       }
     });
+    // 添加回复
+    function add_response(question) {
+      if (question) {
+        const messagesContainer = document.querySelector('.chat-messages');
+        const newMessage = document.createElement('div');
+        newMessage.className = 'message received';
+        newMessage.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble"></div>`;
+        newMessage.id = "response_box";
+        messagesContainer.appendChild(newMessage);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        AIRespoonseFetch(question);
+      }
+    }
+
+    async function AIRespoonseFetch(message) {
+            // const message = document.getElementById('messageInput').value;
+            const responseDiv = document.getElementById('response_box');
+            
+            responseDiv.innerHTML = '<div class="avatar">HDU</div><div class="message-bubble">AI正在思考...</div>';
+            
+            try {
+                const response = await fetch('/ai_streamed', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value);
+                    // TODO：换行符替换为<br/>
+                    // const data = JSON.parse(chunk);
+                    
+                    // if (data.content) {
+                    //     fullResponse += data.content;
+                    //     responseDiv.innerHTML = fullResponse;
+                    // }
+                    if (chunk) {
+                        fullResponse += chunk;
+                        responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                responseDiv.innerHTML = '发生错误: ' + error.message;
+            }
+            // 消除ID
+            responseDiv.id = "";
+            const messagesContainer = document.querySelector('.chat-messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
   </script>
 </html>
