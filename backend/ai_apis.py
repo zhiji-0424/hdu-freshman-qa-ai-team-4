@@ -3,14 +3,14 @@
 from openai import OpenAI
 
 # deepseek API （似乎又挂了 2025年11月3日15点47分）
-# base_url = "https://api.deepseek.com"
-# api_key = "sk-c60408d989f34dd9848a56c6331831b9"
-# model = "deepseek-chat"
+base_url = "https://api.deepseek.com"
+api_key = "sk-c60408d989f34dd9848a56c6331831b9"
+model = "deepseek-chat"
 
 # 讯飞星火 API
-base_url = "https://maas-api.cn-huabei-1.xf-yun.com/v1"
-api_key = "sk-bbHeWydRKOKHvHMfDeB10341049b47E4A1E17e339dB38aA5"
-model = "xop3qwen1b7"
+# base_url = "https://maas-api.cn-huabei-1.xf-yun.com/v1"
+# api_key = "sk-bbHeWydRKOKHvHMfDeB10341049b47E4A1E17e339dB38aA5"
+# model = "xop3qwen1b7"
 
 def get_test_response():
     """直接返回ai的结果"""

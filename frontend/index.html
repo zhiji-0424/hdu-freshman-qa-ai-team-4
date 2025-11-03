@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
+
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>聊天界面</title>
@@ -11,7 +12,9 @@
             padding: 0;
             box-sizing: border-box;
         }
-        html,body {
+
+        html,
+        body {
             height: 100%;
             display: flex;
             align-items: center;
@@ -27,7 +30,7 @@
             /* height: 640px; */
             height: 100vh;
             background-color: #fff;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
             display: flex;
             border-radius: 4px;
             position: relative;
@@ -293,18 +296,19 @@
             background-color: #06a050;
         }
     </style>
-  </head>
-  <body>
+</head>
+
+<body>
     <div class="container">
-      <!-- 功能区 -->
-      <!-- <div class="sidebar">
+        <!-- 功能区 -->
+        <!-- <div class="sidebar">
         <div class="sidebar-item active"><i class="fa-solid fa-comments"></i></div>
         <div class="sidebar-item"><i class="fa-solid fa-user-group"></i></div>
         <div class="sidebar-item"><i class="fa-solid fa-folder"></i></div>
         <div class="sidebar-item"><i class="fa-solid fa-gear"></i></div>
       </div> -->
-      <!-- 会话列表 -->
-      <!-- <div class="chat-list">
+        <!-- 会话列表 -->
+        <!-- <div class="chat-list">
         <div class="chat-list-header">
           <div class="search-box">
             <input type="text" placeholder="搜索">
@@ -318,128 +322,155 @@
           </div>
         </div>
       </div> -->
-      <!-- 聊天区 -->
-      <div class="chat-area">
-        <div class="chat-header">
-          <div class="chat-title">杭电新生问答AI</div>
-          <!-- <div class="chat-actions">
+        <!-- 聊天区 -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="chat-title">杭电新生问答AI</div>
+                <!-- <div class="chat-actions">
             <i class="fa-solid fa-ellipsis-h action-btn"></i>
           </div> -->
-        </div>
-        <div class="chat-messages">
-          <div class="message received">
-            <div class="avatar">HDU</div>
-            <div class="message-bubble">你好，最近怎么样？</div>
-          </div>
-          <div class="message sent">
-            <div class="message-bubble">我很好，谢谢！你呢？</div>
-            <div class="avatar">I</div>
-          </div>
-          <!-- <div class="message received">
+            </div>
+            <div class="chat-messages">
+                <div class="message received">
+                    <div class="avatar">HDU</div>
+                    <div class="message-bubble">你好，最近怎么样？</div>
+                </div>
+                <div class="message sent">
+                    <div class="message-bubble">我很好，谢谢！你呢？</div>
+                    <div class="avatar">I</div>
+                </div>
+                <!-- <div class="message received">
             <div class="avatar">A</div>
             <div class="message-bubble">我也挺好的，周末有空一起喝咖啡吗？</div>
           </div>
           <div class="message sent">
             <div class="message-bubble">好啊，周六下午怎么样？</div>
           </div> -->
-        </div>
-        <div class="chat-input">
-          <!-- <div class="input-tools">
+            </div>
+            <div class="chat-input">
+                <!-- <div class="input-tools">
             <i class="fa-regular fa-face-smile tool-btn"></i>
             <i class="fa-solid fa-paperclip tool-btn"></i>
             <i class="fa-solid fa-image tool-btn"></i>
           </div> -->
-          <div class="input-box">
-            <textarea placeholder="输入消息..."></textarea>
-            <button class="send-btn">发送</button>
-          </div>
+                <div class="input-box">
+                    <textarea placeholder="输入消息..."></textarea>
+                    <button class="send-btn">发送</button>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </body>
-  <script>
+</body>
+<script>
+    let is_first_send = true;
+
     // 模拟发送消息
-    document.querySelector('.send-btn').addEventListener('click', function() {
-      const textarea = document.querySelector('.input-box textarea');
-      const message = textarea.value.trim();
-      if (message) {
-        const messagesContainer = document.querySelector('.chat-messages');
-        const newMessage = document.createElement('div');
-        newMessage.className = 'message sent';
-        newMessage.innerHTML = `<div class="message-bubble">${message}</div><div class="avatar">I</div>`;
-        messagesContainer.appendChild(newMessage);
-        textarea.value = '';
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        add_response(message);
-      }
+    document.querySelector('.send-btn').addEventListener('click', function () {
+        const textarea = document.querySelector('.input-box textarea');
+        const message = textarea.value.trim();
+        if (message) {
+            const messagesContainer = document.querySelector('.chat-messages');
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message sent';
+            newMessage.innerHTML = `<div class="message-bubble">${message}</div><div class="avatar">I</div>`;
+            messagesContainer.appendChild(newMessage);
+            textarea.value = '';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            add_response(message);
+        }
     });
     // 回车发送消息
-    document.querySelector('.input-box textarea').addEventListener('keypress', function(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        document.querySelector('.send-btn').click();
-      }
+    document.querySelector('.input-box textarea').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.querySelector('.send-btn').click();
+        }
     });
     // 添加回复
     function add_response(question) {
-      if (question) {
-        const messagesContainer = document.querySelector('.chat-messages');
-        const newMessage = document.createElement('div');
-        newMessage.className = 'message received';
-        newMessage.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble"></div>`;
-        newMessage.id = "response_box";
-        messagesContainer.appendChild(newMessage);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        if (question) {
+            const messagesContainer = document.querySelector('.chat-messages');
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message received';
+            newMessage.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble"></div>`;
+            newMessage.id = "response_box";
+            messagesContainer.appendChild(newMessage);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-        AIRespoonseFetch(question);
-      }
+            AIRespoonseFetch(question);
+        }
     }
 
     async function AIRespoonseFetch(message) {
-            // const message = document.getElementById('messageInput').value;
-            const responseDiv = document.getElementById('response_box');
-            
-            responseDiv.innerHTML = '<div class="avatar">HDU</div><div class="message-bubble">AI正在思考...</div>';
-            
-            try {
-                const response = await fetch('/ai_streamed', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ message: message })
-                });
-                
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
-                let fullResponse = '';
-                
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    
-                    const chunk = decoder.decode(value);
-                    // TODO：换行符替换为<br/>
-                    // const data = JSON.parse(chunk);
-                    
-                    // if (data.content) {
-                    //     fullResponse += data.content;
-                    //     responseDiv.innerHTML = fullResponse;
-                    // }
-                    if (chunk) {
-                        fullResponse += chunk;
-                        responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
-                    }
-                }
-                
-            } catch (error) {
-                console.error('Error:', error);
-                responseDiv.innerHTML = '发生错误: ' + error.message;
-            }
-            // 消除ID
-            responseDiv.id = "";
-            const messagesContainer = document.querySelector('.chat-messages');
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        // const message = document.getElementById('messageInput').value;
+        const responseDiv = document.getElementById('response_box');
+        if (is_first_send) {
+            // 第一次发送时，加入知识库
+            // is_first_send = false;测试
+            const knowledge = `接下来给你一些问题的参考，已知：${await get_knowledge()},回答以下问题`;
+            message =  `${knowledge},用纯文本输出，不要markdown，不要输出与问题无关的内容：${message}`;
+            // console.log("错误411", await get_knowledge());
         }
-  </script>
+
+        responseDiv.innerHTML = '<div class="avatar">HDU</div><div class="message-bubble">AI正在思考...</div>';
+
+        try {
+            const response = await fetch('/ai_streamed', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let fullResponse = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value);
+                // const data = JSON.parse(chunk);
+
+                // if (data.content) {
+                //     fullResponse += data.content;
+                //     responseDiv.innerHTML = fullResponse;
+                // }
+                if (chunk) {
+                    fullResponse += chunk;
+                    responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
+                }
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            responseDiv.innerHTML = '发生错误: ' + error.message;
+        }
+        // 消除ID
+        responseDiv.id = "";
+        const messagesContainer = document.querySelector('.chat-messages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    async function get_knowledge() {
+        try {
+            const response = await fetch('/known_information', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            if (!response.ok) {
+                return `get_knowledge错误，${response.status}。`;
+            }
+            return await response.text();
+        } catch (error) {
+            console.error('错误:', error);
+            return `系统错误：知识库请求失败。${error}`;
+        }
+    }
+</script>
+
 </html>
