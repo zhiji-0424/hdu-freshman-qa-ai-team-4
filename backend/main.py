@@ -1,22 +1,24 @@
 from flask import Flask, request, Response
-from flask_cors import CORS
+# from flask_cors import CORS
 import os
 
 from ai_apis import get_response, get_response_streamed
 import database
 
 app = Flask(__name__)
-CORS(app)
+# CORS(app)
 
 @app.route('/', methods=['GET'])
 def handle_get():
-    return """
-    <a href=\"/pages/main\">主页</a><br/>
-    <a href=\"/test_ai\">简单ai回复</a><br/>
-    <a href=\"/test_ai_streamed\">流式ai回复</a><br/>
-    <a href=\"/database\">数据库测试</a><br/>
-    """
+    # return """
+    # <a href=\"/pages/main\">主页</a><br/>
+    # <a href=\"/test_ai\">简单ai回复</a><br/>
+    # <a href=\"/test_ai_streamed\">流式ai回复</a><br/>
+    # <a href=\"/database\">数据库测试</a><br/>
+    # """
+    return index_html()
 
+# 页面相关接口 ###################################################
 
 web_prefix = "frontend/"
 
@@ -34,23 +36,25 @@ def request_web(filename):
         content = f.read()
         return content
 
-@app.route('/test_ai', methods=['GET'])
-def test_ai():
-    with open("backend/get-the-result.html", "r", encoding="utf-8") as f:
-        content = f.read()
-        return content
+# AI 相关接口 ###############################################################
 
-@app.route('/test_ai_streamed', methods=['GET'])
-def test_ai_streamed():
-    with open("backend/流式输出.html", "r", encoding="utf-8") as f:
-        content = f.read()
-        return content
+# @app.route('/test_ai', methods=['GET'])
+# def test_ai():
+#     with open("backend/get-the-result.html", "r", encoding="utf-8") as f:
+#         content = f.read()
+#         return content
 
-@app.route('/database', methods=['GET'])
-def test_database():
-    with open("backend/数据库测试.html", "r", encoding="utf-8") as f:
-        content = f.read()
-        return content
+# @app.route('/test_ai_streamed', methods=['GET'])
+# def test_ai_streamed():
+#     with open("backend/流式输出.html", "r", encoding="utf-8") as f:
+#         content = f.read()
+#         return content
+
+# @app.route('/database', methods=['GET'])
+# def test_database():
+#     with open("backend/数据库测试.html", "r", encoding="utf-8") as f:
+#         content = f.read()
+#         return content
 
 
 @app.route('/ai', methods=['POST'])
@@ -64,8 +68,10 @@ def request_ai():
 def request_ai_streamed():
     msg = request.json.get("message")
     if msg:
-        return Response(get_response_streamed(message=msg))
+        return Response(get_response_streamed(message=msg, system_message="你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、答疑。"))
     return "error"
+
+# 数据库相关接口 ####################################
 
 @app.route('/save', methods=['POST'])
 def save_data():
@@ -85,6 +91,15 @@ def read_data():
         value = database.read(key)
         return value if value is not None else ""
     return "error"
+
+# 知识库获取接口 ##########################################
+
+
+@app.route('/known_information', methods=['GET'])
+def known_information():
+    with open("知识库.txt", "r", encoding="utf-8") as f:
+        content = f.read()
+        return content
 
 
 if __name__ == '__main__':

@@ -2,12 +2,12 @@
 
 from openai import OpenAI
 
-# base_url = "https://api.deepseek.com"
-# api_key = "sk-c60408d989f34dd9848a56c6331831b9"
-# model = deepseek-chat
-base_url = "https://maas-api.cn-huabei-1.xf-yun.com/v1"
-api_key = "sk-bbHeWydRKOKHvHMfDeB10341049b47E4A1E17e339dB38aA5"
-model = "xop3qwen1b7"
+base_url = "https://api.deepseek.com"
+api_key = "sk-c60408d989f34dd9848a56c6331831b9"
+model = "deepseek-chat"
+# base_url = "https://maas-api.cn-huabei-1.xf-yun.com/v1"
+# api_key = "sk-bbHeWydRKOKHvHMfDeB10341049b47E4A1E17e339dB38aA5"
+# model = "xop3qwen1b7"
 
 def get_test_response():
     """直接返回ai的结果"""
@@ -42,15 +42,18 @@ def get_response(message="你好", api_key=api_key, max_tokens=1000, system_mess
     return r
 
 
-def get_response_streamed(message="你好", api_key=api_key, max_tokens=1000, system_message=""):
+def get_response_streamed(message:str="你好", api_key:str=api_key, max_tokens:int=1000, system_message:str=""):
     """
     发送提示词，返回ai的回复(流式输出）。都是简单字符串。
     默认使用deepseek v3 非思考型，有默认 api key。
     """
     client = OpenAI(api_key=api_key, base_url=base_url)
 
-    m = [{"role": "system", "content": "你是杭州电子科技大学通信工程学院大二杭AA学长，和学生聊天、答疑。你知道：科协有实验室，学生可以进；" if not system_message else system_message},
-         {"role": "user", "content": str(message)}]
+    m = []
+    if system_message:
+        m.append({"role": "system", "content": system_message})
+
+    m.append({"role": "user", "content": str(message)})
 
     response = client.chat.completions.create(
         model=model,
