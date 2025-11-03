@@ -68,7 +68,7 @@ def request_ai():
 def request_ai_streamed():
     msg = request.json.get("message")
     if msg:
-        return Response(get_response_streamed(message=msg, system_message="你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、答疑。"))
+        return Response(get_response_streamed(message=msg, system_message="你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、答疑。不要使用markdown格式，请使用纯文本格式输出回答。"))
     return "error"
 
 # 数据库相关接口 ####################################
