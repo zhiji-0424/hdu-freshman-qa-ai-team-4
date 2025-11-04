@@ -57,25 +57,55 @@ def request_web(filename):
 #         return content
 
 
-@app.route('/ai', methods=['POST'])
-def request_ai():
-    msg = request.json.get("message")
-    if msg:
-        return get_response(message=msg)
-    return "error"
+# @app.route('/ai', methods=['POST'])
+# def request_ai():
+#     msg = request.json.get("message")
+#     if msg:
+#         return get_response(message=msg)
+#     return "error"
 
-@app.route('/ai_streamed', methods=['POST'])
+
+# 会话列表
+# { key: msg_list, ... }
+msg_list_dict: dict = {}
+
+# 带有会话记录
+@app.route('/ai_streamed_with_session', methods=['POST'])
 def request_ai_streamed():
+    # 要发的消息
     msg = request.json.get("message")
-    if msg:
-        sysmsg = "你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答，模拟通讯软件聊天。"
-        knowledge =  known_information()
+    # 之前的AI回复
+    assistant_response = request.json.get("assistant")
+    # 会话ID(未发送ID：None也算，测试用)
+    id  = str(request.json.get("id"))
+    # print(id)
+    # print(msg_list_dict)
+
+    sysmsg = "你是杭州电子科技大学新生答疑助手信灵（信：一指杭电在电子信息领域的领跑地位，二指“信息，消息”。灵：一指智能体的灵性，二指“灵通”与“信”搭配起来就是“消息灵通”），会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答，模拟通讯软件聊天。"
+
+    if not id in msg_list_dict:
         # 指令和知识库分离，让AI更高理解规则、参考数据和用户需求，产生更准确的回复
-        msg_list = [{"role": "system", "content": sysmsg},
-                    {"role": "system", "content": "知识库:" + knowledge},
-                    {"role": "user", "content": str(msg)}]
-        return Response(get_response_streamed_base(message=msg_list))
+        msg_list_dict[id] = [{"role": "system", "content": sysmsg},
+                             {"role": "system", "content": "知识库:" + known_information()}]
+    if assistant_response:
+        msg_list_dict[id].append({"role": "assistant", "content": assistant_response})
+    if msg:
+        msg_list_dict[id].append({"role": "user", "content": msg})
+        result = get_response_streamed_base(message=msg_list_dict[id])
+        return Response(result)
     return "error"
+# @app.route('/ai_streamed', methods=['POST'])
+# def request_ai_streamed():
+#     msg = request.json.get("message")
+#     if msg:
+#         sysmsg = "你是杭州电子科技大学新生答疑助手信灵（信：一指杭电在电子信息领域的领跑地位，二指“信息，消息”。灵：一指智能体的灵性，二指“灵通”与“信”搭配起来就是“消息灵通”），会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答，模拟通讯软件聊天。"
+#         knowledge =  known_information()
+#         # 指令和知识库分离，让AI更高理解规则、参考数据和用户需求，产生更准确的回复
+#         msg_list = [{"role": "system", "content": sysmsg},
+#                     {"role": "system", "content": "知识库:" + knowledge},
+#                     {"role": "user", "content": str(msg)}]
+#         return Response(get_response_streamed_base(message=msg_list))
+#     return "error"
 # def request_ai_streamed():
 #     msg = request.json.get("message")
 #     if msg:
@@ -108,7 +138,7 @@ def read_data():
 # 知识库获取接口 ##########################################
 
 
-@app.route('/known_information', methods=['GET'])
+# @app.route('/known_information', methods=['GET'])
 def known_information():
     with open("知识库.txt", "r", encoding="utf-8") as f:
         content = f.read()

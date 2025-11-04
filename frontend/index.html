@@ -36,96 +36,6 @@
             position: relative;
         }
 
-
-        /* 功能区样式 */
-        /* .sidebar {
-            width: 60px;
-            background-color: #2e2e2e;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding-top: 20px;
-        }
-
-        .sidebar-item {
-            width: 40px;
-            height: 40px;
-            margin-bottom: 20px;
-            background-color: #3a3a3a;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            color: #fff;
-            font-size: 20px;
-        }
-
-        .sidebar-item:hover {
-            background-color: #4a4a4a;
-        }
-
-        .sidebar-item.active {
-            background-color: #07c160;
-        } */
-
-
-        /* 会话列表样式 */
-        /* .chat-list {
-            width: 240px;
-            background-color: #f5f5f5;
-            border-right: 1px solid #e0e0e0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chat-list-header {
-            height: 60px;
-            background-color: #f5f5f5;
-            padding: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .search-box {
-            flex: 1;
-            height: 35px;
-            background-color: #fff;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            padding: 0 10px;
-            border: 1px solid #e0e0e0;
-        }
-
-        .search-box input {
-            border: none;
-            outline: none;
-            flex: 1;
-            font-size: 14px;
-        }
-
-        .chat-item {
-            height: 70px;
-            padding: 10px;
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            border-bottom: 1px solid #e0e0e0;
-            transition: background-color 0.3s;
-        }
-
-        .chat-item:hover {
-            background-color: #e8e8e8;
-        }
-
-        .chat-item.active {
-            background-color: #e0e0e0;
-        } */
-
         .avatar {
             width: 45px;
             height: 45px;
@@ -300,28 +210,6 @@
 
 <body>
     <div class="container">
-        <!-- 功能区 -->
-        <!-- <div class="sidebar">
-        <div class="sidebar-item active"><i class="fa-solid fa-comments"></i></div>
-        <div class="sidebar-item"><i class="fa-solid fa-user-group"></i></div>
-        <div class="sidebar-item"><i class="fa-solid fa-folder"></i></div>
-        <div class="sidebar-item"><i class="fa-solid fa-gear"></i></div>
-      </div> -->
-        <!-- 会话列表 -->
-        <!-- <div class="chat-list">
-        <div class="chat-list-header">
-          <div class="search-box">
-            <input type="text" placeholder="搜索">
-          </div>
-        </div>
-        <div class="chat-item active">
-          <div class="avatar">A</div>
-          <div class="chat-info">
-            <div class="chat-name">Alice</div>
-            <div class="chat-preview">你好，最近怎么样？</div>
-          </div>
-        </div>
-      </div> -->
         <!-- 聊天区 -->
         <div class="chat-area">
             <div class="chat-header">
@@ -331,28 +219,8 @@
           </div> -->
             </div>
             <div class="chat-messages">
-                <!-- <div class="message received">
-                    <div class="avatar">HDU</div>
-                    <div class="message-bubble">你好，最近怎么样？</div>
-                </div>
-                <div class="message sent">
-                    <div class="message-bubble">我很好，谢谢！你呢？</div>
-                    <div class="avatar">I</div>
-                </div> -->
-                <!-- <div class="message received">
-            <div class="avatar">A</div>
-            <div class="message-bubble">我也挺好的，周末有空一起喝咖啡吗？</div>
-          </div>
-          <div class="message sent">
-            <div class="message-bubble">好啊，周六下午怎么样？</div>
-          </div> -->
             </div>
             <div class="chat-input">
-                <!-- <div class="input-tools">
-            <i class="fa-regular fa-face-smile tool-btn"></i>
-            <i class="fa-solid fa-paperclip tool-btn"></i>
-            <i class="fa-solid fa-image tool-btn"></i>
-          </div> -->
                 <div class="input-box">
                     <textarea placeholder="输入消息..."></textarea>
                     <button class="send-btn">发送</button>
@@ -415,12 +283,16 @@
         responseDiv.innerHTML = '<div class="avatar">HDU</div><div class="message-bubble">AI正在思考...</div>';
 
         try {
-            const response = await fetch('/ai_streamed', {
+            const response = await fetch('/ai_streamed_with_session', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ message: message })
+                body: JSON.stringify({
+                    message: message,
+                    id: id,
+                    ...(ai_response_index>-1 && { assistant: ai_response[ai_response_index] })
+                 })
             });
 
             const reader = response.body.getReader();
@@ -440,41 +312,31 @@
                 // }
                 if (chunk) {
                     // 去除一些markdown格式标记
-                    const unformated_chunk = chunk.replaceAll("*", "");
+                    const unformated_chunk = chunk.replaceAll("**", "");
                     fullResponse += unformated_chunk;
                     fullResponse = fullResponse.replaceAll("\n---", "");
+                    fullResponse = fullResponse.replaceAll("\n - ", "\n");
                     responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
+            ai_response_index++;
+            ai_response[ai_response_index] = fullResponse;
 
         } catch (error) {
             console.error('Error:', error);
             responseDiv.innerHTML = '发生错误: ' + error.message;
         }
-        // 消除ID
+        // 消除控件ID
         responseDiv.id = "";
         const messagesContainer = document.querySelector('.chat-messages');
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
-    async function get_knowledge() {
-        try {
-            const response = await fetch('/known_information', {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                }
-            });
-            if (!response.ok) {
-                return `get_knowledge错误，${response.status}。`;
-            }
-            return await response.text();
-        } catch (error) {
-            console.error('错误:', error);
-            return `系统错误：知识库请求失败。${error}`;
-        }
-    }
-
+    // 以当前时间为ID
+    const id = Date.now();
+    // AI回复历史记录
+    ai_response_index = -1;
+    ai_response = [];
     // 添加开场白
     add_response("你好！");
 </script>
