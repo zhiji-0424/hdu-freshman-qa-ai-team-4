@@ -67,8 +67,11 @@ def request_web(filename):
 
 
 # 会话列表
+# 10个小时清理一次
 # { key: msg_list, ... }
 msg_list_dict: dict = {}
+# { key: 创建的时刻, ... }
+msg_list_dict_item_time: dict = {}
 
 # 带有会话记录
 @app.route('/ai_streamed_with_session', methods=['POST'])
@@ -84,10 +87,19 @@ def request_ai_streamed():
 
     sysmsg = "你是杭州电子科技大学新生答疑助手信灵（信：一指杭电在电子信息领域的领跑地位，二指“信息，消息”。灵：一指智能体的灵性，二指“灵通”与“信”搭配起来就是“消息灵通”），你会和学生聊天、根据已知的知识答疑。"
 
+    # 删除过期会话记录
+    for i in list(msg_list_dict_item_time):
+        if (datetime.now() - msg_list_dict_item_time[i]).total_seconds() >= 60*60*10: # 10小时
+            msg_list_dict_item_time.pop(i)
+            msg_list_dict.pop(i)
+    # 创建新记录
     if not id in msg_list_dict:
         # 指令和知识库分离，让AI更高理解规则、参考数据和用户需求，产生更准确的回复
         msg_list_dict[id] = [{"role": "system", "content": "知识库:" + known_information()},
                              {"role": "system", "content": sysmsg}]
+        # 记录创建时刻
+        msg_list_dict_item_time[id] = datetime.now()
+    # 添加AI回复，补全记录
     if assistant_response:
         msg_list_dict[id].append({"role": "assistant", "content": assistant_response})
     if msg:
@@ -95,6 +107,7 @@ def request_ai_streamed():
         msg_list_dict[id].append({"role": "system", "content": "你的回答需要简洁且温暖。"})
         msg_list_dict[id].append({"role": "user", "content": msg})
         print(msg_list_dict[id])
+        print(msg_list_dict_item_time)
         result = get_response_streamed_base(message=msg_list_dict[id])
         return Response(result)
     return "error"
