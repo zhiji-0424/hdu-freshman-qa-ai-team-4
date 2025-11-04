@@ -321,9 +321,9 @@
                 // }
                 if (chunk) {
                     // 去除一些markdown格式标记
-                    const unformated_chunk = chunk.replaceAll("**", "");
+                    const unformated_chunk = chunk.replaceAll("**", "").replaceAll("`", "");
                     fullResponse += unformated_chunk;
-                    fullResponse = fullResponse.replaceAll("\n---", "");
+                    // fullResponse = fullResponse.replaceAll("\n---", "");
                     responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
