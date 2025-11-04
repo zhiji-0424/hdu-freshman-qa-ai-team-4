@@ -254,7 +254,7 @@
             document.querySelector('.send-btn').click();
         }
     });
-    // 添加回复
+    // 添加回复(问AI并添加回复气泡)
     function add_response(question) {
         if (question) {
             const messagesContainer = document.querySelector('.chat-messages');
@@ -267,6 +267,15 @@
 
             AIRespoonseFetch(question);
         }
+    }
+
+    function add_introduction() {
+        const messagesContainer = document.querySelector('.chat-messages');
+        const newMessage = document.createElement('div');
+        newMessage.className = 'message received';
+        newMessage.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">你好呀！我是新生答疑助手信灵，很高兴认识你！有什么关于杭电的问题都可以问我哦~</div>`;
+        messagesContainer.appendChild(newMessage);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
     async function AIRespoonseFetch(message) {
@@ -337,8 +346,9 @@
     // AI回复历史记录
     ai_response_index = -1;
     ai_response = [];
+
     // 添加开场白
-    add_response("你好！");
+    setTimeout(add_introduction, 300);
 </script>
 
 </html>
