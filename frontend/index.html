@@ -331,14 +331,14 @@
           </div> -->
             </div>
             <div class="chat-messages">
-                <div class="message received">
+                <!-- <div class="message received">
                     <div class="avatar">HDU</div>
                     <div class="message-bubble">你好，最近怎么样？</div>
                 </div>
                 <div class="message sent">
                     <div class="message-bubble">我很好，谢谢！你呢？</div>
                     <div class="avatar">I</div>
-                </div>
+                </div> -->
                 <!-- <div class="message received">
             <div class="avatar">A</div>
             <div class="message-bubble">我也挺好的，周末有空一起喝咖啡吗？</div>
@@ -404,13 +404,13 @@
     async function AIRespoonseFetch(message) {
         // const message = document.getElementById('messageInput').value;
         const responseDiv = document.getElementById('response_box');
-        if (is_first_send) {
-            // 第一次发送时，加入知识库
-            // is_first_send = false;测试
-            const knowledge = `接下来给你一些问题的参考，已知：${await get_knowledge()},回答以下问题`;
-            message =  `${knowledge},用纯文本输出，不要markdown，不要输出与问题无关的内容：${message}`;
-            // console.log("错误411", await get_knowledge());
-        }
+        // if (is_first_send) {
+        //     // 第一次发送时，加入知识库
+        //     // is_first_send = false;测试
+        //     const knowledge = `接下来给你一些知识的参考，已知：${await get_knowledge()},回答以下问题`;
+        //     message =  `${knowledge},用纯文本输出，不要markdown，不要输出与下面问题无关的内容，知识库没有的问题请说不知道。：${message}`;
+        //     // console.log("错误411", await get_knowledge());
+        // }
 
         responseDiv.innerHTML = '<div class="avatar">HDU</div><div class="message-bubble">AI正在思考...</div>';
 
@@ -439,7 +439,10 @@
                 //     responseDiv.innerHTML = fullResponse;
                 // }
                 if (chunk) {
-                    fullResponse += chunk;
+                    // 去除一些markdown格式标记
+                    const unformated_chunk = chunk.replaceAll("*", "");
+                    fullResponse += unformated_chunk;
+                    fullResponse = fullResponse.replaceAll("\n---", "");
                     responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
@@ -471,6 +474,9 @@
             return `系统错误：知识库请求失败。${error}`;
         }
     }
+
+    // 添加开场白
+    add_response("你好！");
 </script>
 
 </html>

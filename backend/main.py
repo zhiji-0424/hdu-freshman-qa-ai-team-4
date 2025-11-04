@@ -2,7 +2,7 @@ from flask import Flask, request, Response
 # from flask_cors import CORS
 import os
 
-from ai_apis import get_response, get_response_streamed
+from ai_apis import get_response, get_response_streamed, get_response_streamed_base
 import database
 
 app = Flask(__name__)
@@ -68,9 +68,21 @@ def request_ai():
 def request_ai_streamed():
     msg = request.json.get("message")
     if msg:
-        sysmsg = "你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答。"
-        return Response(get_response_streamed(message=msg, system_message=sysmsg))
+        sysmsg = "你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答，模拟通讯软件聊天。"
+        knowledge =  known_information()
+        # 指令和知识库分离，让AI更高理解规则、参考数据和用户需求，产生更准确的回复
+        msg_list = [{"role": "system", "content": sysmsg},
+                    {"role": "system", "content": "知识库:" + knowledge},
+                    {"role": "user", "content": str(msg)}]
+        return Response(get_response_streamed_base(message=msg_list))
     return "error"
+# def request_ai_streamed():
+#     msg = request.json.get("message")
+#     if msg:
+#         sysmsg = "你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答。"
+#         sysmsg += "你知道：" + known_information()
+#         return Response(get_response_streamed(message=msg, system_message=sysmsg))
+#     return "error"
 
 # 数据库相关接口 ####################################
 
