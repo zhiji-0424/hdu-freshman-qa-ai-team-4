@@ -324,7 +324,6 @@
                     const unformated_chunk = chunk.replaceAll("**", "");
                     fullResponse += unformated_chunk;
                     fullResponse = fullResponse.replaceAll("\n---", "");
-                    fullResponse = fullResponse.replaceAll("\n - ", "\n");
                     responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
