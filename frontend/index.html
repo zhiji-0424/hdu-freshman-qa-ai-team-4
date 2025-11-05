@@ -39,9 +39,24 @@
         .avatar {
             width: 45px;
             height: 45px;
-            background-color: #07c160;
-            border-radius: 4px;
-            /* margin-right: 10px; */
+            background-color: #00df00;
+            border-radius: 10px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .avatar-ai {
+            width: 45px;
+            height: 45px;
+            background-image: url('头像.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -240,7 +255,7 @@
             const messagesContainer = document.querySelector('.chat-messages');
             const newMessage = document.createElement('div');
             newMessage.className = 'message sent';
-            newMessage.innerHTML = `<div class="message-bubble">${message}</div><div class="avatar">I</div>`;
+            newMessage.innerHTML = `<div class="message-bubble">${message}</div><div class="avatar">(＾w＾)</div>`;
             messagesContainer.appendChild(newMessage);
             textarea.value = '';
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -260,7 +275,7 @@
             const messagesContainer = document.querySelector('.chat-messages');
             const newMessage = document.createElement('div');
             newMessage.className = 'message received';
-            newMessage.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble"></div>`;
+            newMessage.innerHTML = `<div class="avatar-ai"></div><div class="message-bubble"></div>`;
             newMessage.id = "response_box";
             messagesContainer.appendChild(newMessage);
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -273,7 +288,7 @@
         const messagesContainer = document.querySelector('.chat-messages');
         const newMessage = document.createElement('div');
         newMessage.className = 'message received';
-        newMessage.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">你好呀！我是新生答疑助手信灵，很高兴认识你！有什么关于杭电的问题都可以问我哦~</div>`;
+        newMessage.innerHTML = `<div class="avatar-ai"></div><div class="message-bubble">你好呀！我是新生答疑助手信灵，很高兴认识你！有什么关于杭电的问题都可以问我哦~</div>`;
         messagesContainer.appendChild(newMessage);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
@@ -289,7 +304,7 @@
         //     // console.log("错误411", await get_knowledge());
         // }
 
-        responseDiv.innerHTML = '<div class="avatar">HDU</div><div class="message-bubble">AI正在思考...</div>';
+        responseDiv.innerHTML = '<div class="avatar-ai"></div><div class="message-bubble">AI正在思考...</div>';
 
         try {
             const response = await fetch('/ai_streamed_with_session', {
@@ -324,7 +339,7 @@
                     const unformated_chunk = chunk.replaceAll("**", "").replaceAll("`", "");
                     fullResponse += unformated_chunk;
                     fullResponse = fullResponse.replaceAll("### ", "");
-                    responseDiv.innerHTML = `<div class="avatar">HDU</div><div class="message-bubble">${fullResponse}</div>`;
+                    responseDiv.innerHTML = `<div class="avatar-ai"></div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
             ai_response_index++;

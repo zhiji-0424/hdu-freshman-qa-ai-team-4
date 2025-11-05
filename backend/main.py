@@ -161,6 +161,12 @@ def known_information():
         content = f.read()
         return content
 
+@app.route('/头像.png', methods=['GET'])
+def get_head_img():
+    with open("头像.png", "rb") as f:
+        content = f.read()
+        return content
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=10000, debug=False)
