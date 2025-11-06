@@ -1,4 +1,4 @@
-from flask import Flask, request, Response
+from flask import Flask, request, Response, send_file
 # from flask_cors import CORS
 import os
 from datetime import datetime
@@ -167,6 +167,12 @@ def get_head_img():
         content = f.read()
         return content
 
+@app.route('/img/<path:img_file_name>', methods=['GET'])
+def get_school_image(img_file_name):
+    # with open(img_file_name, "rb") as f:
+    #     content = f.read()
+    #     return content
+    return send_file("../" + img_file_name)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=10000, debug=False)
+    app.run(host='0.0.0.0', port=10000, debug=True)
