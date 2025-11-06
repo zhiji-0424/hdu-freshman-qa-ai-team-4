@@ -157,22 +157,20 @@ def read_data():
 
 # @app.route('/known_information', methods=['GET'])
 def known_information():
-    with open("知识库.txt", "r", encoding="utf-8") as f:
+    with open("assets/知识库.txt", "r", encoding="utf-8") as f:
         content = f.read()
         return content
 
 @app.route('/头像.png', methods=['GET'])
 def get_head_img():
-    with open("头像.png", "rb") as f:
+    with open("assets/头像.png", "rb") as f:
         content = f.read()
         return content
 
 @app.route('/img/<path:img_file_name>', methods=['GET'])
 def get_school_image(img_file_name):
-    # with open(img_file_name, "rb") as f:
-    #     content = f.read()
-    #     return content
-    return send_file("../" + img_file_name)
+    path = os.path.join("../assets/photos", img_file_name)
+    return send_file(path)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=10000, debug=True)
