@@ -52,7 +52,7 @@
         .avatar-ai {
             width: 45px;
             height: 45px;
-            background-image: url('头像.png');
+            background-image: url('/头像.png');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -62,26 +62,6 @@
             justify-content: center;
             color: #fff;
             font-weight: bold;
-        }
-
-        .chat-info {
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .chat-name {
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 4px;
-            color: #333;
-        }
-
-        .chat-preview {
-            font-size: 12px;
-            color: #999;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         /* 聊天区域 */
@@ -106,22 +86,6 @@
             font-size: 16px;
             font-weight: bold;
             color: #333;
-        }
-
-        .chat-actions {
-            display: flex;
-            gap: 15px;
-        }
-
-        .action-btn {
-            cursor: pointer;
-            color: #666;
-            font-size: 18px;
-            transition: color 0.3s;
-        }
-
-        .action-btn:hover {
-            color: #07c160;
         }
 
         .chat-messages {
@@ -152,6 +116,11 @@
             word-wrap: break-word;
         }
 
+        .message-bubble.include-image {
+            /* 图片气泡边距 */
+            padding: 0px;
+        }
+
         .message.received .message-bubble {
             background-color: #fff;
             margin-left: 10px;
@@ -169,25 +138,6 @@
             padding: 10px;
             display: flex;
             flex-direction: column;
-        }
-
-        .input-tools {
-            height: 30px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .tool-btn {
-            cursor: pointer;
-            color: #666;
-            font-size: 18px;
-            transition: .3s;
-        }
-
-        .tool-btn:hover {
-            color: #07c160;
         }
 
         .input-box {
@@ -229,9 +179,6 @@
         <div class="chat-area">
             <div class="chat-header">
                 <div class="chat-title">信灵——你的专属杭电新生问答AI</div>
-                <!-- <div class="chat-actions">
-            <i class="fa-solid fa-ellipsis-h action-btn"></i>
-          </div> -->
             </div>
             <div class="chat-messages">
             </div>
@@ -245,8 +192,6 @@
     </div>
 </body>
 <script>
-    let is_first_send = true;
-
     // 模拟发送消息
     document.querySelector('.send-btn').addEventListener('click', function () {
         const textarea = document.querySelector('.input-box textarea');
@@ -284,6 +229,17 @@
         }
     }
 
+    // 添加回复的图片消息气泡
+    function add_response_img(img_url) {
+        const messagesContainer = document.querySelector('.chat-messages');
+        const newMessage = document.createElement('div');
+        newMessage.className = 'message received';
+        newMessage.innerHTML = `<div class="avatar-ai"></div><img class="message-bubble include-image" src=${img_url}>`;
+        messagesContainer.appendChild(newMessage);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // 添加开场白（固定的一句话）
     function add_introduction() {
         const messagesContainer = document.querySelector('.chat-messages');
         const newMessage = document.createElement('div');
@@ -293,18 +249,10 @@
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
+    // 获取并回复填充消息气泡
     async function AIRespoonseFetch(message) {
-        // const message = document.getElementById('messageInput').value;
         const responseDiv = document.getElementById('response_box');
-        // if (is_first_send) {
-        //     // 第一次发送时，加入知识库
-        //     // is_first_send = false;测试
-        //     const knowledge = `接下来给你一些知识的参考，已知：${await get_knowledge()},回答以下问题`;
-        //     message =  `${knowledge},用纯文本输出，不要markdown，不要输出与下面问题无关的内容，知识库没有的问题请说不知道。：${message}`;
-        //     // console.log("错误411", await get_knowledge());
-        // }
-
-        responseDiv.innerHTML = '<div class="avatar-ai"></div><div class="message-bubble">AI正在思考...</div>';
+       responseDiv.innerHTML = '<div class="avatar-ai"></div><div class="message-bubble">AI正在思考...</div>';
 
         try {
             const response = await fetch('/ai_streamed_with_session', {
@@ -328,12 +276,6 @@
                 if (done) break;
 
                 const chunk = decoder.decode(value);
-                // const data = JSON.parse(chunk);
-
-                // if (data.content) {
-                //     fullResponse += data.content;
-                //     responseDiv.innerHTML = fullResponse;
-                // }
                 if (chunk) {
                     // 去除一些markdown格式标记
                     const unformated_chunk = chunk.replaceAll("**", "").replaceAll("`", "");
@@ -363,6 +305,7 @@
 
     // 添加开场白
     setTimeout(add_introduction, 300);
+    // 测试add_response_img("https://img.ixintu.com/download/jpg/201911/e25b904bc42a74d7d77aed81e66d772c.jpg!con");
 </script>
 
 </html>
