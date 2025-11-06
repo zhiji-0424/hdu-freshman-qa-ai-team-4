@@ -3,7 +3,7 @@ from flask import Flask, request, Response, send_file
 import os
 from datetime import datetime
 
-from ai_apis import get_response, get_response_streamed, get_response_streamed_base
+from ai_apis import get_response, get_response_streamed, get_response_streamed_base, get_photos
 import database
 
 app = Flask(__name__)
@@ -111,25 +111,37 @@ def request_ai_streamed():
         result = get_response_streamed_base(message=msg_list_dict[id])
         return Response(result)
     return "error"
-# @app.route('/ai_streamed', methods=['POST'])
-# def request_ai_streamed():
-#     msg = request.json.get("message")
-#     if msg:
-#         sysmsg = "你是杭州电子科技大学新生答疑助手信灵（信：一指杭电在电子信息领域的领跑地位，二指“信息，消息”。灵：一指智能体的灵性，二指“灵通”与“信”搭配起来就是“消息灵通”），会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答，模拟通讯软件聊天。"
-#         knowledge =  known_information()
-#         # 指令和知识库分离，让AI更高理解规则、参考数据和用户需求，产生更准确的回复
-#         msg_list = [{"role": "system", "content": sysmsg},
-#                     {"role": "system", "content": "知识库:" + knowledge},
-#                     {"role": "user", "content": str(msg)}]
-#         return Response(get_response_streamed_base(message=msg_list))
-#     return "error"
-# def request_ai_streamed():
-#     msg = request.json.get("message")
-#     if msg:
-#         sysmsg = "你是杭州电子科技大学通信工程学院大二通小信学长，会和学生聊天、根据已知的知识答疑。不要使用markdown格式，请使用纯文本格式输出回答。"
-#         sysmsg += "你知道：" + known_information()
-#         return Response(get_response_streamed(message=msg, system_message=sysmsg))
-#     return "error"
+
+# 补全历史记录
+@app.route('/fill_assistant_response', methods=['POST'])
+def fill_assistant_response():
+    # 之前的AI回复
+    assistant_response = request.json.get("assistant")
+    if assistant_response:
+        # 会话ID(未发送ID：None也算，测试用)
+        id  = str(request.json.get("id"))
+        # print(id)
+        # print(msg_list_dict)
+
+        # 创建新记录
+        if not id in msg_list_dict:
+            # 避免已经删除ID导致错误
+            msg_list_dict[id] = []
+            # 记录创建时刻
+            msg_list_dict_item_time[id] = datetime.now()
+        # 添加AI回复，补全记录
+        msg_list_dict[id].append({"role": "assistant", "content": assistant_response})
+        return "ok"
+    return "error"
+
+# 选择图片
+@app.route('/get_ai_img', methods=['POST'])
+def get_ai_img():
+    # 会话ID(未发送ID：None也算，测试用)
+    id  = str(request.json.get("id"))
+    if id in msg_list_dict:
+        return get_photos(msg_list_dict[id])
+    return "error"
 
 # 数据库相关接口 ####################################
 
@@ -153,8 +165,6 @@ def read_data():
     return "error"
 
 # 知识库获取接口 ##########################################
-
-
 # @app.route('/known_information', methods=['GET'])
 def known_information():
     with open("assets/知识库.txt", "r", encoding="utf-8") as f:

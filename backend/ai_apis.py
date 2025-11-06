@@ -1,6 +1,7 @@
 # Please install OpenAI SDK first: `pip3 install openai`
 
 from openai import OpenAI
+import json
 
 # deepseek API （似乎又挂了 2025年11月3日15点47分）
 base_url = "https://api.deepseek.com"
@@ -75,3 +76,57 @@ def get_response_streamed_base(message: list, api_key: str = api_key, max_tokens
         if chunk.choices[0].delta.content is not None:
             content = chunk.choices[0].delta.content
             yield content
+
+
+# 定义一个可供模型调用的外部函数
+def select_photos(id: str):
+    """
+    选择一张图片
+    """
+    print(f"====图片id:{id}")
+    return f"选择了图片{id}。", id
+
+# 描述我们提供的函数，让模型能够理解
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "select_photos",
+            "description": "为用户选择并呈现合适的参考图片",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "enum": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"],
+                        "description": "图片ID,1:美味的食堂,2:厕所,3:宿舍地板,4:洗衣机,5:图书馆",
+                    }
+                },
+                "required": ["id"],
+            },
+        },
+    }
+]
+
+def get_photos(messages: list, api_key: str = api_key, max_tokens: int = 1000):
+    client = OpenAI(api_key=api_key, base_url=base_url)
+    response = client.chat.completions.create(
+        model=model,
+        messages=messages,
+        max_tokens=max_tokens,
+        tools=tools,
+        tool_choice="auto"
+    )
+    response_message = response.choices[0].message
+    # 检查模型是否要求调用函数
+    if response_message.tool_calls:
+        called_result = []
+        for tool_call in response_message.tool_calls:
+            function_name = tool_call.function.name
+            function_args = json.loads(tool_call.function.arguments)
+            # 根据函数名，调用我们本地对应的函数
+            if function_name == "select_photos":
+                function_response, id = select_photos(id=function_args.get("id"))
+                called_result.append({"img": str(id), "response": function_response})
+        return json.dumps(called_result)
+    return json.dumps([{"img": "err", "response": "err"}])

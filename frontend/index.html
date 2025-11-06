@@ -262,8 +262,7 @@
                 },
                 body: JSON.stringify({
                     message: message,
-                    id: id,
-                    ...(ai_response_index>-1 && { assistant: ai_response[ai_response_index] })
+                    id: id
                  })
             });
 
@@ -284,9 +283,7 @@
                     responseDiv.innerHTML = `<div class="avatar-ai"></div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
-            ai_response_index++;
-            ai_response[ai_response_index] = fullResponse;
-
+            await fill_assistant_response(fullResponse);
         } catch (error) {
             console.error('Error:', error);
             responseDiv.innerHTML = '发生错误: ' + error.message;
@@ -295,19 +292,32 @@
         responseDiv.id = "";
         const messagesContainer = document.querySelector('.chat-messages');
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+
+    }
+
+    async function fill_assistant_response(response) {
+        // 发送ai的回复补全服务器历史记录
+        await fetch('/fill_assistant_response', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    id: id,
+                    assistant: response
+                })
+            });
     }
 
     // 以当前时间为ID
     const id = Date.now();
-    // AI回复历史记录
-    ai_response_index = -1;
-    ai_response = [];
 
     // 添加开场白
     setTimeout(add_introduction, 300);
-    add_response_img("/img/photo%20(1).png");
-    add_response_img("/img/photo%20(46).png");
-    add_response_img("/img/photo%20(13).png");
+    // add_response_img("/img/photo%20(1).png");
+    // add_response_img("/img/photo%20(46).png");
+    // add_response_img("/img/photo%20(13).png");
 </script>
 
 </html>
