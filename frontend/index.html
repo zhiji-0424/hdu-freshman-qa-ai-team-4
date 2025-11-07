@@ -283,6 +283,7 @@
                     responseDiv.innerHTML = `<div class="avatar-ai"></div><div class="message-bubble">${fullResponse}</div>`;
                 }
             }
+            // 上传历史记录
             await fill_assistant_response(fullResponse);
         } catch (error) {
             console.error('Error:', error);
@@ -293,7 +294,30 @@
         const messagesContainer = document.querySelector('.chat-messages');
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-
+        // 是否需要呈现图片
+        const response = await fetch('/get_ai_img', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id: id
+            })
+        });
+        if (response.ok) {
+            const tool_response = await response.json();
+            // console.log("长度", tool_response.length);
+            if (tool_response.length > 0) {
+                tool_response.forEach(one_call => {
+                    img_id = one_call.img;
+                    tool_message = one_call.response;
+                    // console.log("id", img_id);
+                    // console.log("tool_message", tool_message);
+                    add_response_img(`/img/photo%20(${img_id}).png`);
+                    // fill_assistant_response(tool_message);
+                });
+            }
+        }
     }
 
     async function fill_assistant_response(response) {

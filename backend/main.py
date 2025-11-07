@@ -1,6 +1,6 @@
 from flask import Flask, request, Response, send_file
 # from flask_cors import CORS
-import os
+import os, json
 from datetime import datetime
 
 from ai_apis import get_response, get_response_streamed, get_response_streamed_base, get_photos
@@ -78,8 +78,6 @@ msg_list_dict_item_time: dict = {}
 def request_ai_streamed():
     # 要发的消息
     msg = request.json.get("message")
-    # 之前的AI回复
-    assistant_response = request.json.get("assistant")
     # 会话ID(未发送ID：None也算，测试用)
     id  = str(request.json.get("id"))
     # print(id)
@@ -99,12 +97,9 @@ def request_ai_streamed():
                              {"role": "system", "content": sysmsg}]
         # 记录创建时刻
         msg_list_dict_item_time[id] = datetime.now()
-    # 添加AI回复，补全记录
-    if assistant_response:
-        msg_list_dict[id].append({"role": "assistant", "content": assistant_response})
     if msg:
         msg_list_dict[id].append({"role": "system", "content": "当前时间:" + datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
-        msg_list_dict[id].append({"role": "system", "content": "你的回答需要简洁且温暖。"})
+        msg_list_dict[id].append({"role": "system", "content": "你的回答需要简洁且温暖。如果知识库没有知识，你应给一个简要的引导，提示用户获取。你可以回答“不知道”。"})
         msg_list_dict[id].append({"role": "user", "content": msg})
         print(msg_list_dict[id])
         print(msg_list_dict_item_time)
@@ -131,6 +126,7 @@ def fill_assistant_response():
             msg_list_dict_item_time[id] = datetime.now()
         # 添加AI回复，补全记录
         msg_list_dict[id].append({"role": "assistant", "content": assistant_response})
+        print(assistant_response)
         return "ok"
     return "error"
 
@@ -140,8 +136,11 @@ def get_ai_img():
     # 会话ID(未发送ID：None也算，测试用)
     id  = str(request.json.get("id"))
     if id in msg_list_dict:
-        return get_photos(msg_list_dict[id])
-    return "error"
+        # print("id 在列表")
+        p = get_photos(msg_list_dict[id])
+        # print(p)
+        return p
+    return json.dumps({"error": "ID已过期"}), 404
 
 # 数据库相关接口 ####################################
 
