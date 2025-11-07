@@ -192,7 +192,7 @@
     </div>
 </body>
 <script>
-    // 模拟发送消息
+    // 发送消息
     document.querySelector('.send-btn').addEventListener('click', function () {
         const textarea = document.querySelector('.input-box textarea');
         const message = textarea.value.trim();
@@ -304,17 +304,16 @@
                 id: id
             })
         });
+        // 模型2正常回复
         if (response.ok) {
             const tool_response = await response.json();
-            // console.log("长度", tool_response.length);
+            // 如果有调用推送工具
             if (tool_response.length > 0) {
                 tool_response.forEach(one_call => {
                     img_id = one_call.img;
                     tool_message = one_call.response;
-                    // console.log("id", img_id);
-                    // console.log("tool_message", tool_message);
+                    // 添加图片
                     add_response_img(`/img/photo%20(${img_id}).png`);
-                    // fill_assistant_response(tool_message);
                 });
             }
         }
